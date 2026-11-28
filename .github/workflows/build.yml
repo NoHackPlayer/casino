@@ -15,26 +15,6 @@ jobs:
       - name: Unzip mod project
         run: unzip -o grand-casino-26.3-fabric.zip -x ".github/*"
 
-      - name: Patch build.gradle for unobfuscated MC 26.3
-        run: |
-          cat << 'EOF' > build.gradle
-          plugins {
-              id 'net.fabricmc.fabric-loom' version "${loom_version}"
-              id 'maven-publish'
-          }
-          version = project.mod_version
-          group = project.maven_group
-          base { archivesName = project.archives_base_name }
-          repositories { mavenCentral() }
-          dependencies {
-              minecraft "com.mojang:minecraft:${project.minecraft_version}"
-              implementation "net.fabricmc:fabric-loader:${project.loader_version}"
-              implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
-          }
-          tasks.withType(JavaCompile).configureEach { it.options.release = 25 }
-          java { sourceCompatibility = JavaVersion.VERSION_25; targetCompatibility = JavaVersion.VERSION_25 }
-          EOF
-
       - name: Setup Java 25
         uses: actions/setup-java@v4
         with:
@@ -46,19 +26,11 @@ jobs:
         with:
           gradle-version: '9.7.0'
 
-      - name: Inspect MC 26.3 APIs
-        run: |
-          gradle compileJava || true
-          JAR=$(find /home/runner/.gradle .gradle -name "*minecraft*26.3*.jar" 2>/dev/null | head -n 1)
-          echo "=== Identifier ==="
-          javap -cp "$JAR" net.minecraft.resources.Identifier | grep -E "fromNamespace|parse|withDefault"
-          echo "=== GuiGraphicsExtractor ==="
-          javap -cp "$JAR" net.minecraft.client.gui.GuiGraphicsExtractor | grep -E "fill\(|outline|String|text|centered" | head -n 25
-          echo "=== MouseButtonEvent ==="
-          javap -cp "$JAR" net.minecraft.client.input.MouseButtonEvent
-          echo "=== RespawnData ==="
-          javap -cp "$JAR" 'net.minecraft.world.level.storage.LevelData$RespawnData'
-          echo "=== Minecraft screen ==="
-          javap -cp "$JAR" net.minecraft.client.Minecraft | grep -E "Screen|screen" | head -n 15
-          echo "=== ServerPlayer level ==="
-          javap -cp "$JAR" net.minecraft.server.level.ServerPlayer | grep -E "ServerLevel|level\(" | head -n 10
+      - name: Build Mod JAR
+        run: gradle build
+
+      - name: Upload Built JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: grandcasino-26.3-fabric-jar
+          path: build/libs/*.jar
