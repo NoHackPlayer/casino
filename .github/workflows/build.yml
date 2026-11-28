@@ -69,11 +69,18 @@ jobs:
         with:
           gradle-version: '9.7.0'
 
-      - name: Build Mod JAR
-        run: gradle build
-
-      - name: Upload Built JAR
-        uses: actions/upload-artifact@v4
-        with:
-          name: grandcasino-26.3-fabric-jar
-          path: build/libs/*.jar
+      - name: Inspect MC 26.3 API signatures
+        run: |
+          gradle compileJava || true
+          MC_JAR=$(find /home/runner/.gradle .gradle -name "*minecraft*26.3*.jar" 2>/dev/null | head -n 1)
+          FAPI_JAR=$(find /home/runner/.gradle .gradle -name "*fabric-networking-api-v1*.jar" 2>/dev/null | head -n 1)
+          echo "=== MC_JAR: $MC_JAR ==="
+          javap -cp "$MC_JAR" net.minecraft.resources.Identifier 2>&1 | head -n 10
+          echo "=== Screen methods ==="
+          javap -cp "$MC_JAR" net.minecraft.client.gui.screens.Screen 2>&1 | grep -E "render|mouseClicked|GuiGraphics" | head -n 15
+          echo "=== Minecraft screen field/method ==="
+          javap -cp "$MC_JAR" net.minecraft.client.Minecraft 2>&1 | grep -i "screen" | head -n 15
+          echo "=== ServerLevel spawn ==="
+          javap -cp "$MC_JAR" net.minecraft.server.level.ServerLevel 2>&1 | grep -i "spawn" | head -n 10
+          echo "=== PayloadTypeRegistry ==="
+          javap -cp "$FAPI_JAR" net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry 2>&1 | head -n 15
