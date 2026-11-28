@@ -46,6 +46,19 @@ jobs:
         with:
           gradle-version: '9.7.0'
 
-      - name: Inspect remaining 3 APIs
+      - name: Inspect MC 26.3 APIs
         run: |
-          MC
+          gradle compileJava || true
+          JAR=$(find /home/runner/.gradle .gradle -name "*minecraft*26.3*.jar" 2>/dev/null | head -n 1)
+          echo "=== Identifier ==="
+          javap -cp "$JAR" net.minecraft.resources.Identifier | grep -E "fromNamespace|parse|withDefault"
+          echo "=== GuiGraphicsExtractor ==="
+          javap -cp "$JAR" net.minecraft.client.gui.GuiGraphicsExtractor | grep -E "fill\(|outline|String|text|centered" | head -n 25
+          echo "=== MouseButtonEvent ==="
+          javap -cp "$JAR" net.minecraft.client.input.MouseButtonEvent
+          echo "=== RespawnData ==="
+          javap -cp "$JAR" 'net.minecraft.world.level.storage.LevelData$RespawnData'
+          echo "=== Minecraft screen ==="
+          javap -cp "$JAR" net.minecraft.client.Minecraft | grep -E "Screen|screen" | head -n 15
+          echo "=== ServerPlayer level ==="
+          javap -cp "$JAR" net.minecraft.server.level.ServerPlayer | grep -E "ServerLevel|level\(" | head -n 10
