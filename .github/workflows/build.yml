@@ -15,10 +15,8 @@ jobs:
       - name: Unzip mod project
         run: unzip -o grand-casino-26.3-fabric.zip -x ".github/*"
 
-      - name: Remove final hurtServer override in AreaEffectCloud subclasses
-        run: |
-          sed -i '/hurtServer/d' src/main/java/com/grandcasino/entity/TableSpectatorEntity.java
-          sed -i '/hurtServer/d' src/main/java/com/grandcasino/entity/ChairSeatEntity.java
+      - name: Fix Items.COPPER_BLOCK compile error in CasinoPayloads.java
+        run: sed -i 's/item == Items\.COPPER_BLOCK || //g' src/main/java/com/grandcasino/network/CasinoPayloads.java
 
       - name: Setup Java 25
         uses: actions/setup-java@v4
