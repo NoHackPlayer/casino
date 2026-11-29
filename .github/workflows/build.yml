@@ -15,11 +15,6 @@ jobs:
       - name: Unzip mod project
         run: unzip -o grand-casino-26.3-fabric.zip -x ".github/*"
 
-      - name: Patch minor MC 26.3 compile fixes
-        run: |
-          sed -i 's/\\|/\\\\|/g' src/main/java/com/grandcasino/client/screen/BlackjackScreen.java
-          sed -i '/Blocks\.CUT_COPPER/d' src/main/java/com/grandcasino/worldgen/CasinoBuilder.java
-
       - name: Setup Java 25
         uses: actions/setup-java@v4
         with:
