@@ -15,6 +15,9 @@ jobs:
       - name: Unzip mod project
         run: unzip -o grand-casino-26.3-fabric.zip -x ".github/*"
 
+      - name: Fix AABB constructor in GrandCasinoClient.java
+        run: sed -i 's/new AABB(pos.offset(-2, -1, -2).getCenter(), pos.offset(6, 3, 8).getCenter())/new AABB(pos.getX() - 2, pos.getY() - 1, pos.getZ() - 2, pos.getX() + 6, pos.getY() + 3, pos.getZ() + 8)/g' src/main/java/com/grandcasino/client/GrandCasinoClient.java
+
       - name: Setup Java 25
         uses: actions/setup-java@v4
         with:
